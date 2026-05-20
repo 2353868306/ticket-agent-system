@@ -5,217 +5,295 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ticket Processing System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        base: '#08080e',
+        surface: '#111118',
+        raised: '#1a1a24',
+        border: '#252538',
+        'accent-1': '#7c5cfc',
+        'accent-2': '#ec4899',
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
+      },
+      animation: {
+        'spin-slow': 'spin 2s linear infinite',
+        'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
+        'fade-up': 'fade-up 0.35s ease-out',
+        'slide-down': 'slide-down 0.3s ease-out',
+      },
+      keyframes: {
+        'pulse-glow': {
+          '0%, 100%': { opacity: '0.4', transform: 'scale(1)' },
+          '50%': { opacity: '0.8', transform: 'scale(1.05)' },
+        },
+        'fade-up': {
+          '0%': { opacity: '0', transform: 'translateY(8px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        'slide-down': {
+          '0%': { opacity: '0', transform: 'translateY(-4px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+    },
+  },
+}
+</script>
 <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body class="bg-base text-[#e4e4f0] font-sans antialiased min-h-screen">
 
-<div class="gradient-bg"></div>
+<!-- Ambient bg glow -->
+<div class="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
+  <div class="absolute -top-48 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-accent-1/5 rounded-full blur-[120px]"></div>
+  <div class="absolute -bottom-32 right-0 w-[500px] h-[300px] bg-accent-2/5 rounded-full blur-[100px]"></div>
+</div>
 
-<div class="app">
-  <!-- Header -->
-  <header class="header">
-    <div class="header-left">
-      <div class="logo-mark">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+<div class="max-w-[1360px] mx-auto px-6 py-7">
+  <!-- ═══ Header ═══ -->
+  <header class="flex items-center justify-between mb-7">
+    <div class="flex items-center gap-3.5">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-accent-1 to-accent-2 flex items-center justify-center text-white shadow-lg shadow-accent-1/25">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
       </div>
       <div>
-        <h1 class="header-title">Ticket Processing System</h1>
-        <p class="header-subtitle">Multi-Agent Pipeline</p>
+        <h1 class="text-lg font-bold tracking-tight text-white">Ticket Processing System</h1>
+        <p class="text-xs text-[#6a6a80] font-medium">Multi-Agent Pipeline</p>
       </div>
     </div>
-    <div class="header-right">
-      <div class="status-dot" id="statusDot"></div>
-      <span class="badge" id="kbCount">— articles</span>
-      <span class="badge badge-accent" id="modelBadge">—</span>
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 text-xs font-mono text-[#6a6a80] bg-surface border border-border rounded-full px-3 py-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.4)]"></span>
+        <span id="kbCount">— articles</span>
+      </div>
+      <span id="modelBadge" class="text-xs font-mono text-[#7c5cfc] bg-[#7c5cfc]/10 border border-[#7c5cfc]/20 rounded-full px-3 py-1.5">—</span>
     </div>
   </header>
 
-  <main class="main">
-    <!-- Left: Input Panel -->
-    <section class="card input-card">
-      <div class="card-head">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        <span>New Ticket</span>
+  <!-- ═══ Grid ═══ -->
+  <div class="grid grid-cols-[420px_1fr] gap-5">
+
+    <!-- ═══ Left Panel: Input ═══ -->
+    <section class="bg-surface/70 backdrop-blur-xl border border-border rounded-xl overflow-hidden shadow-xl shadow-black/20">
+      <div class="flex items-center gap-2 px-4 py-3 border-b border-border">
+        <svg class="text-[#6a6a80]" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span class="text-xs font-semibold tracking-widest text-[#6a6a80] uppercase">New Ticket</span>
       </div>
 
-      <form id="ticketForm" class="ticket-form">
-        <div class="field">
-          <label for="title">Title</label>
-          <input type="text" id="title" required placeholder="e.g. Wrong amount charged">
+      <form id="ticketForm" class="p-4 space-y-3.5">
+        <div>
+          <label for="title" class="block text-xs font-medium text-[#8a8a9e] mb-1">Title</label>
+          <input type="text" id="title" required placeholder="e.g. Wrong amount charged"
+            class="w-full px-3 py-2 rounded-lg bg-base border border-border text-[13px] text-[#e4e4f0] placeholder-[#4a4a5e] outline-none transition focus:border-accent-1 focus:shadow-[0_0_0_3px_rgba(124,92,252,0.15)]">
         </div>
 
-        <div class="field">
-          <label for="description">Description</label>
-          <textarea id="description" rows="4" required placeholder="Describe the issue in detail…"></textarea>
+        <div>
+          <label for="description" class="block text-xs font-medium text-[#8a8a9e] mb-1">Description</label>
+          <textarea id="description" rows="4" required placeholder="Describe the issue in detail…"
+            class="w-full px-3 py-2 rounded-lg bg-base border border-border text-[13px] text-[#e4e4f0] placeholder-[#4a4a5e] outline-none transition resize-vertical min-h-[80px] focus:border-accent-1 focus:shadow-[0_0_0_3px_rgba(124,92,252,0.15)]"></textarea>
         </div>
 
-        <div class="field-row">
-          <div class="field">
-            <label for="customer_name">Customer</label>
-            <input type="text" id="customer_name" placeholder="Optional">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="customer_name" class="block text-xs font-medium text-[#8a8a9e] mb-1">Customer</label>
+            <input type="text" id="customer_name" placeholder="Optional"
+              class="w-full px-3 py-2 rounded-lg bg-base border border-border text-[13px] text-[#e4e4f0] placeholder-[#4a4a5e] outline-none transition focus:border-accent-1 focus:shadow-[0_0_0_3px_rgba(124,92,252,0.15)]">
           </div>
-          <div class="field">
-            <label for="customer_tier">Tier</label>
-            <div class="select-wrap">
-              <select id="customer_tier">
+          <div>
+            <label for="customer_tier" class="block text-xs font-medium text-[#8a8a9e] mb-1">Tier</label>
+            <div class="relative">
+              <select id="customer_tier"
+                class="w-full px-3 py-2 rounded-lg bg-base border border-border text-[13px] text-[#e4e4f0] outline-none transition appearance-none cursor-pointer focus:border-accent-1 focus:shadow-[0_0_0_3px_rgba(124,92,252,0.15)]">
                 <option value="regular">Regular</option>
                 <option value="vip">VIP</option>
               </select>
+              <svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#5a5a6e]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </div>
           </div>
         </div>
 
-        <div class="field-row">
-          <div class="field">
-            <label for="previous_interactions">Previous Interactions</label>
-            <input type="number" id="previous_interactions" value="0" min="0">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="previous_interactions" class="block text-xs font-medium text-[#8a8a9e] mb-1">Previous Interactions</label>
+            <input type="number" id="previous_interactions" value="0" min="0"
+              class="w-full px-3 py-2 rounded-lg bg-base border border-border text-[13px] text-[#e4e4f0] outline-none transition focus:border-accent-1 focus:shadow-[0_0_0_3px_rgba(124,92,252,0.15)]">
           </div>
-          <div class="field">
-            <label for="source">Source</label>
-            <div class="select-wrap">
-              <select id="source">
+          <div>
+            <label for="source" class="block text-xs font-medium text-[#8a8a9e] mb-1">Source</label>
+            <div class="relative">
+              <select id="source"
+                class="w-full px-3 py-2 rounded-lg bg-base border border-border text-[13px] text-[#e4e4f0] outline-none transition appearance-none cursor-pointer focus:border-accent-1 focus:shadow-[0_0_0_3px_rgba(124,92,252,0.15)]">
                 <option value="web">Web</option>
                 <option value="email">Email</option>
                 <option value="mobile">Mobile</option>
                 <option value="chat">Chat</option>
               </select>
+              <svg class="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#5a5a6e]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </div>
           </div>
         </div>
 
-        <div class="presets">
-          <span class="presets-label">Quick fill</span>
-          <div class="presets-list">
-            <button type="button" class="preset-btn" data-demo="billing">Billing</button>
-            <button type="button" class="preset-btn" data-demo="technical">Bug</button>
-            <button type="button" class="preset-btn" data-demo="password">Password</button>
-            <button type="button" class="preset-btn" data-demo="shipping">Shipping</button>
+        <!-- Demo presets -->
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] font-medium text-[#5a5a6e]">Quick fill</span>
+            <button type="button" class="preset-btn text-[11px] px-2.5 py-1 rounded-full bg-raised border border-border text-[#6a6a80] hover:text-accent-1 hover:border-accent-1/40 transition font-medium" data-demo="billing">Billing</button>
+            <button type="button" class="preset-btn text-[11px] px-2.5 py-1 rounded-full bg-raised border border-border text-[#6a6a80] hover:text-accent-1 hover:border-accent-1/40 transition font-medium" data-demo="technical">Bug</button>
+            <button type="button" class="preset-btn text-[11px] px-2.5 py-1 rounded-full bg-raised border border-border text-[#6a6a80] hover:text-accent-1 hover:border-accent-1/40 transition font-medium" data-demo="password">Password</button>
+            <button type="button" class="preset-btn text-[11px] px-2.5 py-1 rounded-full bg-raised border border-border text-[#6a6a80] hover:text-accent-1 hover:border-accent-1/40 transition font-medium" data-demo="shipping">Shipping</button>
           </div>
         </div>
 
-        <button type="submit" class="btn-submit" id="submitBtn">
+        <button type="submit" id="submitBtn"
+          class="w-full py-2.5 rounded-lg bg-gradient-to-r from-accent-1 to-accent-2 text-white text-[13px] font-semibold shadow-lg shadow-accent-1/25 hover:shadow-xl hover:shadow-accent-1/30 transition-all duration-200 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100 flex items-center justify-center gap-2">
           <span class="btn-text">Process Ticket</span>
-          <span class="btn-loading hidden">
-            <svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10" stroke-dasharray="31.4 31.4" stroke-linecap="round"/></svg>
-            Processing
+          <span class="btn-loading hidden flex items-center gap-1.5">
+            <svg class="animate-spin" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10" stroke-dasharray="31.4 31.4" stroke-linecap="round"/></svg>
+            <span>Processing</span>
           </span>
         </button>
       </form>
     </section>
 
-    <!-- Right: Pipeline + Results -->
-    <section class="card result-card-wide">
-      <div class="card-head">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        <span>Pipeline &amp; Results</span>
+    <!-- ═══ Right Panel: Pipeline & Results ═══ -->
+    <section class="bg-surface/70 backdrop-blur-xl border border-border rounded-xl overflow-hidden shadow-xl shadow-black/20">
+      <div class="flex items-center gap-2 px-4 py-3 border-b border-border">
+        <svg class="text-[#6a6a80]" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span class="text-xs font-semibold tracking-widest text-[#6a6a80] uppercase">Pipeline &amp; Results</span>
       </div>
 
-      <!-- Pipeline -->
-      <div class="pipeline" id="pipeline">
-        <div class="pipe-node" data-agent="triage">
-          <div class="pipe-ring">
-            <svg class="pipe-ring-bg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2" opacity="0.12"/></svg>
-            <svg class="pipe-ring-progress" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="125.6" transform="rotate(-90 24 24)"/></svg>
-            <div class="pipe-icon">01</div>
+      <!-- ── Pipeline ── -->
+      <div class="flex items-center px-5 py-5 bg-[#0a0a12] border-b border-border overflow-x-auto" id="pipeline">
+        <!-- Triage -->
+        <div class="flex flex-col items-center flex-1 min-w-[90px]" data-agent="triage">
+          <div class="relative w-12 h-12 mb-2.5">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2" class="text-border" opacity="0.5"/>
+              <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                class="text-accent-1 pipe-progress" stroke-dasharray="125.6" stroke-dashoffset="125.6"/>
+            </svg>
+            <span class="absolute inset-0 flex items-center justify-center text-xs font-bold font-mono text-[#5a5a6e] pipe-number">01</span>
           </div>
-          <div class="pipe-label">Triage</div>
-          <div class="pipe-status" data-status="idle">Awaiting</div>
+          <span class="text-[11px] font-semibold text-[#8a8a9e]">Triage</span>
+          <span class="text-[10px] font-medium text-[#4a4a5e] pipe-status mt-0.5">Awaiting</span>
         </div>
 
-        <div class="pipe-conn">
-          <svg width="100%" height="4" viewBox="0 0 80 4"><line x1="0" y1="2" x2="80" y2="2" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.15"/></svg>
+        <div class="flex-shrink-0 text-border mb-8 w-10">
+          <svg width="100%" height="3" viewBox="0 0 40 3"><line x1="0" y1="1.5" x2="40" y2="1.5" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/></svg>
         </div>
 
-        <div class="pipe-node" data-agent="knowledge">
-          <div class="pipe-ring">
-            <svg class="pipe-ring-bg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2" opacity="0.12"/></svg>
-            <svg class="pipe-ring-progress" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="125.6" transform="rotate(-90 24 24)"/></svg>
-            <div class="pipe-icon">02</div>
+        <!-- Knowledge -->
+        <div class="flex flex-col items-center flex-1 min-w-[90px]" data-agent="knowledge">
+          <div class="relative w-12 h-12 mb-2.5">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2" class="text-border" opacity="0.5"/>
+              <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                class="text-accent-1 pipe-progress" stroke-dasharray="125.6" stroke-dashoffset="125.6"/>
+            </svg>
+            <span class="absolute inset-0 flex items-center justify-center text-xs font-bold font-mono text-[#5a5a6e] pipe-number">02</span>
           </div>
-          <div class="pipe-label">Knowledge</div>
-          <div class="pipe-status" data-status="idle">Awaiting</div>
+          <span class="text-[11px] font-semibold text-[#8a8a9e]">Knowledge</span>
+          <span class="text-[10px] font-medium text-[#4a4a5e] pipe-status mt-0.5">Awaiting</span>
         </div>
 
-        <div class="pipe-conn">
-          <svg width="100%" height="4" viewBox="0 0 80 4"><line x1="0" y1="2" x2="80" y2="2" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.15"/></svg>
+        <div class="flex-shrink-0 text-border mb-8 w-10">
+          <svg width="100%" height="3" viewBox="0 0 40 3"><line x1="0" y1="1.5" x2="40" y2="1.5" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/></svg>
         </div>
 
-        <div class="pipe-node" data-agent="quality">
-          <div class="pipe-ring">
-            <svg class="pipe-ring-bg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2" opacity="0.12"/></svg>
-            <svg class="pipe-ring-progress" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="125.6" transform="rotate(-90 24 24)"/></svg>
-            <div class="pipe-icon">03</div>
+        <!-- Quality -->
+        <div class="flex flex-col items-center flex-1 min-w-[90px]" data-agent="quality">
+          <div class="relative w-12 h-12 mb-2.5">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2" class="text-border" opacity="0.5"/>
+              <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                class="text-accent-1 pipe-progress" stroke-dasharray="125.6" stroke-dashoffset="125.6"/>
+            </svg>
+            <span class="absolute inset-0 flex items-center justify-center text-xs font-bold font-mono text-[#5a5a6e] pipe-number">03</span>
           </div>
-          <div class="pipe-label">Quality</div>
-          <div class="pipe-status" data-status="idle">Awaiting</div>
+          <span class="text-[11px] font-semibold text-[#8a8a9e]">Quality</span>
+          <span class="text-[10px] font-medium text-[#4a4a5e] pipe-status mt-0.5">Awaiting</span>
         </div>
 
-        <div class="pipe-conn">
-          <svg width="100%" height="4" viewBox="0 0 80 4"><line x1="0" y1="2" x2="80" y2="2" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.15"/></svg>
+        <div class="flex-shrink-0 text-border mb-8 w-10">
+          <svg width="100%" height="3" viewBox="0 0 40 3"><line x1="0" y1="1.5" x2="40" y2="1.5" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/></svg>
         </div>
 
-        <div class="pipe-node pipe-node--decision" data-agent="routing">
-          <div class="pipe-ring">
-            <svg class="pipe-ring-bg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2" opacity="0.12"/></svg>
-            <svg class="pipe-ring-progress" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="125.6" transform="rotate(-90 24 24)"/></svg>
-            <div class="pipe-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            </div>
+        <!-- Routing -->
+        <div class="flex flex-col items-center flex-1 min-w-[90px]" data-agent="routing">
+          <div class="relative w-12 h-12 mb-2.5">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2" class="text-border" opacity="0.5"/>
+              <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                class="text-accent-1 pipe-progress" stroke-dasharray="125.6" stroke-dashoffset="125.6"/>
+            </svg>
+            <span class="absolute inset-0 flex items-center justify-center">
+              <svg class="text-[#5a5a6e]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
           </div>
-          <div class="pipe-label">Routing</div>
-          <div class="pipe-status" data-status="idle">Pending</div>
+          <span class="text-[11px] font-semibold text-[#8a8a9e]">Routing</span>
+          <span class="text-[10px] font-medium text-[#4a4a5e] pipe-status mt-0.5">Pending</span>
         </div>
       </div>
 
-      <!-- Results -->
-      <div class="results" id="results">
-        <div class="empty" id="emptyState">
-          <div class="empty-icon">
+      <!-- ── Results ── -->
+      <div class="min-h-[200px]" id="results">
+
+        <!-- Empty state -->
+        <div id="emptyState" class="flex flex-col items-center justify-center py-14 px-6 text-center">
+          <div class="text-border mb-4">
             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
           </div>
-          <p class="empty-text">Submit a ticket to see the pipeline in action</p>
-          <p class="empty-hint">Each agent processes sequentially — watch the live trace</p>
+          <p class="text-sm font-medium text-[#5a5a6e]">Submit a ticket to see the pipeline in action</p>
+          <p class="text-xs text-[#3a3a4e] mt-1">Each agent processes sequentially — watch the live trace</p>
         </div>
 
-        <div class="result-body hidden" id="resultBody">
+        <!-- Result body (hidden initially) -->
+        <div id="resultBody" class="hidden animate-fade-up">
           <!-- Trace Timeline -->
-          <div class="trace" id="traceTimeline"></div>
+          <div class="px-4 pt-4 pb-3 space-y-1.5" id="traceTimeline"></div>
 
           <!-- Final Response -->
-          <div class="outcome" id="outcomeCard">
-            <div class="outcome-head">
-              <div class="outcome-label">Final Response</div>
-              <div class="outcome-badge" id="outcomeBadge">—</div>
+          <div class="mx-4 mb-3 rounded-lg border border-border bg-[#0a0a12] overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-2.5 border-b border-border">
+              <span class="text-[11px] font-semibold tracking-wider text-[#6a6a80] uppercase">Final Response</span>
+              <span id="outcomeBadge" class="text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-[#3a3a4e]/30 text-[#6a6a80]">—</span>
             </div>
-            <div class="outcome-content" id="outcomeContent">
-              <div class="outcome-text" id="outcomeText">—</div>
+            <div class="px-4 py-3.5">
+              <div id="outcomeText" class="text-[13px] leading-relaxed text-[#d4d4e0] whitespace-pre-wrap max-h-[260px] overflow-y-auto custom-scroll">—</div>
             </div>
           </div>
 
           <!-- Metrics -->
-          <div class="metrics" id="metricsBar">
-            <div class="metric">
-              <span class="metric-value" id="mLatency">—</span>
-              <span class="metric-label">Latency</span>
+          <div class="grid grid-cols-4 gap-2 px-4 pb-4">
+            <div class="bg-[#0a0a12] rounded-lg border border-border py-2.5 px-2 text-center">
+              <span id="mLatency" class="block text-sm font-bold font-mono text-white">—</span>
+              <span class="block text-[10px] font-medium text-[#4a4a5e] tracking-wider uppercase mt-0.5">Latency</span>
             </div>
-            <div class="metric">
-              <span class="metric-value" id="mQC">—</span>
-              <span class="metric-label">QC Score</span>
+            <div class="bg-[#0a0a12] rounded-lg border border-border py-2.5 px-2 text-center">
+              <span id="mQC" class="block text-sm font-bold font-mono text-white">—</span>
+              <span class="block text-[10px] font-medium text-[#4a4a5e] tracking-wider uppercase mt-0.5">QC Score</span>
             </div>
-            <div class="metric">
-              <span class="metric-value" id="mArticles">—</span>
-              <span class="metric-label">Articles</span>
+            <div class="bg-[#0a0a12] rounded-lg border border-border py-2.5 px-2 text-center">
+              <span id="mArticles" class="block text-sm font-bold font-mono text-white">—</span>
+              <span class="block text-[10px] font-medium text-[#4a4a5e] tracking-wider uppercase mt-0.5">Articles</span>
             </div>
-            <div class="metric">
-              <span class="metric-value" id="mIntent">—</span>
-              <span class="metric-label">Intent</span>
+            <div class="bg-[#0a0a12] rounded-lg border border-border py-2.5 px-2 text-center">
+              <span id="mIntent" class="block text-sm font-bold font-mono text-white">—</span>
+              <span class="block text-[10px] font-medium text-[#4a4a5e] tracking-wider uppercase mt-0.5">Intent</span>
             </div>
           </div>
         </div>
       </div>
     </section>
-  </main>
+  </div>
 </div>
 
 <script src="/app.js"></script>
