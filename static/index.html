@@ -4,141 +4,212 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ticket Processing System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 
+<div class="gradient-bg"></div>
+
 <div class="app">
+  <!-- Header -->
   <header class="header">
-    <div class="logo">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-      <h1>Ticket Processing System</h1>
+    <div class="header-left">
+      <div class="logo-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </div>
+      <div>
+        <h1 class="header-title">Ticket Processing System</h1>
+        <p class="header-subtitle">Multi-Agent Pipeline</p>
+      </div>
     </div>
-    <div class="header-badge">
-      <span class="badge kb-badge" id="kbCount">0 articles</span>
-      <span class="badge model-badge" id="modelBadge">—</span>
+    <div class="header-right">
+      <div class="status-dot" id="statusDot"></div>
+      <span class="badge" id="kbCount">— articles</span>
+      <span class="badge badge-accent" id="modelBadge">—</span>
     </div>
   </header>
 
   <main class="main">
-    <!-- Left: Input -->
-    <section class="panel input-panel">
-      <h2>New Ticket</h2>
-      <form id="ticketForm">
-        <div class="form-group">
+    <!-- Left: Input Panel -->
+    <section class="card input-card">
+      <div class="card-head">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>New Ticket</span>
+      </div>
+
+      <form id="ticketForm" class="ticket-form">
+        <div class="field">
           <label for="title">Title</label>
-          <input type="text" id="title" name="title" required placeholder="e.g. Wrong amount charged">
+          <input type="text" id="title" required placeholder="e.g. Wrong amount charged">
         </div>
-        <div class="form-group">
+
+        <div class="field">
           <label for="description">Description</label>
-          <textarea id="description" name="description" rows="4" required placeholder="Describe the issue in detail..."></textarea>
+          <textarea id="description" rows="4" required placeholder="Describe the issue in detail…"></textarea>
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="customer_name">Customer Name</label>
-            <input type="text" id="customer_name" name="customer_name" placeholder="Optional">
+
+        <div class="field-row">
+          <div class="field">
+            <label for="customer_name">Customer</label>
+            <input type="text" id="customer_name" placeholder="Optional">
           </div>
-          <div class="form-group">
+          <div class="field">
             <label for="customer_tier">Tier</label>
-            <select id="customer_tier" name="customer_tier">
-              <option value="regular">Regular</option>
-              <option value="vip">VIP</option>
-            </select>
+            <div class="select-wrap">
+              <select id="customer_tier">
+                <option value="regular">Regular</option>
+                <option value="vip">VIP</option>
+              </select>
+            </div>
           </div>
         </div>
-        <div class="form-row">
-          <div class="form-group">
+
+        <div class="field-row">
+          <div class="field">
             <label for="previous_interactions">Previous Interactions</label>
-            <input type="number" id="previous_interactions" name="previous_interactions" value="0" min="0">
+            <input type="number" id="previous_interactions" value="0" min="0">
           </div>
-          <div class="form-group">
+          <div class="field">
             <label for="source">Source</label>
-            <select id="source" name="source">
-              <option value="web">Web</option>
-              <option value="email">Email</option>
-              <option value="mobile">Mobile</option>
-              <option value="chat">Chat</option>
-            </select>
+            <div class="select-wrap">
+              <select id="source">
+                <option value="web">Web</option>
+                <option value="email">Email</option>
+                <option value="mobile">Mobile</option>
+                <option value="chat">Chat</option>
+              </select>
+            </div>
           </div>
         </div>
-        <div class="demo-presets">
-          <span class="demo-label">Demo:</span>
-          <button type="button" class="demo-btn" data-demo="billing">Billing Issue</button>
-          <button type="button" class="demo-btn" data-demo="technical">Technical Bug</button>
-          <button type="button" class="demo-btn" data-demo="password">Password Reset</button>
-          <button type="button" class="demo-btn" data-demo="shipping">Shipping Query</button>
+
+        <div class="presets">
+          <span class="presets-label">Quick fill</span>
+          <div class="presets-list">
+            <button type="button" class="preset-btn" data-demo="billing">Billing</button>
+            <button type="button" class="preset-btn" data-demo="technical">Bug</button>
+            <button type="button" class="preset-btn" data-demo="password">Password</button>
+            <button type="button" class="preset-btn" data-demo="shipping">Shipping</button>
+          </div>
         </div>
-        <button type="submit" class="btn-primary" id="submitBtn">
+
+        <button type="submit" class="btn-submit" id="submitBtn">
           <span class="btn-text">Process Ticket</span>
-          <span class="btn-spinner hidden">
-            <svg class="spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10" stroke-dasharray="31.4 31.4" stroke-linecap="round"/></svg>
-            Processing…
+          <span class="btn-loading hidden">
+            <svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10" stroke-dasharray="31.4 31.4" stroke-linecap="round"/></svg>
+            Processing
           </span>
         </button>
       </form>
     </section>
 
     <!-- Right: Pipeline + Results -->
-    <section class="panel result-panel">
-      <h2>Pipeline</h2>
+    <section class="card result-card-wide">
+      <div class="card-head">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Pipeline &amp; Results</span>
+      </div>
 
-      <!-- Pipeline visualization -->
+      <!-- Pipeline -->
       <div class="pipeline" id="pipeline">
-        <div class="pipe-step" data-agent="triage">
-          <div class="pipe-icon">01</div>
-          <div class="pipe-label">Triage Agent</div>
-          <div class="pipe-status idle">Awaiting input</div>
-          <div class="pipe-detail hidden"></div>
+        <div class="pipe-node" data-agent="triage">
+          <div class="pipe-ring">
+            <svg class="pipe-ring-bg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2" opacity="0.12"/></svg>
+            <svg class="pipe-ring-progress" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="125.6" transform="rotate(-90 24 24)"/></svg>
+            <div class="pipe-icon">01</div>
+          </div>
+          <div class="pipe-label">Triage</div>
+          <div class="pipe-status" data-status="idle">Awaiting</div>
         </div>
-        <div class="pipe-arrow">→</div>
-        <div class="pipe-step" data-agent="knowledge">
-          <div class="pipe-icon">02</div>
-          <div class="pipe-label">Knowledge Agent</div>
-          <div class="pipe-status idle">Awaiting input</div>
-          <div class="pipe-detail hidden"></div>
+
+        <div class="pipe-conn">
+          <svg width="100%" height="4" viewBox="0 0 80 4"><line x1="0" y1="2" x2="80" y2="2" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.15"/></svg>
         </div>
-        <div class="pipe-arrow">→</div>
-        <div class="pipe-step" data-agent="quality">
-          <div class="pipe-icon">03</div>
-          <div class="pipe-label">Quality Agent</div>
-          <div class="pipe-status idle">Awaiting input</div>
-          <div class="pipe-detail hidden"></div>
+
+        <div class="pipe-node" data-agent="knowledge">
+          <div class="pipe-ring">
+            <svg class="pipe-ring-bg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2" opacity="0.12"/></svg>
+            <svg class="pipe-ring-progress" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="125.6" transform="rotate(-90 24 24)"/></svg>
+            <div class="pipe-icon">02</div>
+          </div>
+          <div class="pipe-label">Knowledge</div>
+          <div class="pipe-status" data-status="idle">Awaiting</div>
         </div>
-        <div class="pipe-arrow">→</div>
-        <div class="pipe-step pipe-step--decision" data-agent="routing">
-          <div class="pipe-icon">04</div>
-          <div class="pipe-label">Routing Decision</div>
-          <div class="pipe-status idle">Pending</div>
-          <div class="pipe-detail hidden"></div>
+
+        <div class="pipe-conn">
+          <svg width="100%" height="4" viewBox="0 0 80 4"><line x1="0" y1="2" x2="80" y2="2" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.15"/></svg>
+        </div>
+
+        <div class="pipe-node" data-agent="quality">
+          <div class="pipe-ring">
+            <svg class="pipe-ring-bg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2" opacity="0.12"/></svg>
+            <svg class="pipe-ring-progress" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="125.6" transform="rotate(-90 24 24)"/></svg>
+            <div class="pipe-icon">03</div>
+          </div>
+          <div class="pipe-label">Quality</div>
+          <div class="pipe-status" data-status="idle">Awaiting</div>
+        </div>
+
+        <div class="pipe-conn">
+          <svg width="100%" height="4" viewBox="0 0 80 4"><line x1="0" y1="2" x2="80" y2="2" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.15"/></svg>
+        </div>
+
+        <div class="pipe-node pipe-node--decision" data-agent="routing">
+          <div class="pipe-ring">
+            <svg class="pipe-ring-bg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2" opacity="0.12"/></svg>
+            <svg class="pipe-ring-progress" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="125.6" transform="rotate(-90 24 24)"/></svg>
+            <div class="pipe-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+          </div>
+          <div class="pipe-label">Routing</div>
+          <div class="pipe-status" data-status="idle">Pending</div>
         </div>
       </div>
 
       <!-- Results -->
       <div class="results" id="results">
-        <div class="placeholder">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          <p>Submit a ticket to see results</p>
-        </div>
-        <div class="result-content hidden">
-          <div class="result-card" id="responseCard">
-            <div class="card-header">
-              <span class="card-title">Response</span>
-              <span class="routing-badge" id="routingBadge">—</span>
-            </div>
-            <div class="card-body" id="responseBody"></div>
+        <div class="empty" id="emptyState">
+          <div class="empty-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
           </div>
-          <div class="result-meta" id="metaPanel">
-            <div class="meta-item">
-              <span class="meta-label">Latency</span>
-              <span class="meta-value" id="metaLatency">—</span>
+          <p class="empty-text">Submit a ticket to see the pipeline in action</p>
+          <p class="empty-hint">Each agent processes sequentially — watch the live trace</p>
+        </div>
+
+        <div class="result-body hidden" id="resultBody">
+          <!-- Trace Timeline -->
+          <div class="trace" id="traceTimeline"></div>
+
+          <!-- Final Response -->
+          <div class="outcome" id="outcomeCard">
+            <div class="outcome-head">
+              <div class="outcome-label">Final Response</div>
+              <div class="outcome-badge" id="outcomeBadge">—</div>
             </div>
-            <div class="meta-item">
-              <span class="meta-label">QC Score</span>
-              <span class="meta-value" id="metaQC">—</span>
+            <div class="outcome-content" id="outcomeContent">
+              <div class="outcome-text" id="outcomeText">—</div>
             </div>
-            <div class="meta-item">
-              <span class="meta-label">Articles Matched</span>
-              <span class="meta-value" id="metaArticles">—</span>
+          </div>
+
+          <!-- Metrics -->
+          <div class="metrics" id="metricsBar">
+            <div class="metric">
+              <span class="metric-value" id="mLatency">—</span>
+              <span class="metric-label">Latency</span>
+            </div>
+            <div class="metric">
+              <span class="metric-value" id="mQC">—</span>
+              <span class="metric-label">QC Score</span>
+            </div>
+            <div class="metric">
+              <span class="metric-value" id="mArticles">—</span>
+              <span class="metric-label">Articles</span>
+            </div>
+            <div class="metric">
+              <span class="metric-value" id="mIntent">—</span>
+              <span class="metric-label">Intent</span>
             </div>
           </div>
         </div>

@@ -1,6 +1,5 @@
 /* ── Init ─────────────────────────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', async () => {
-  // Load config
   try {
     const res = await fetch('/api/config');
     const cfg = await res.json();
@@ -8,48 +7,38 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('modelBadge').textContent = cfg.model || '—';
   } catch {}
 
-  // Demo presets
-  document.querySelectorAll('.demo-btn').forEach(btn => {
+  document.querySelectorAll('.preset-btn').forEach(btn => {
     btn.addEventListener('click', () => fillDemo(btn.dataset.demo));
   });
 
-  // Form submit
   document.getElementById('ticketForm').addEventListener('submit', onSubmit);
 });
 
-/* ── Demo presets ─────────────────────────────────────────────────── */
+/* ── Demo Presets ────────────────────────────────────────────────── */
 const DEMOS = {
   billing: {
     title: 'Wrong amount charged on my credit card',
     description: 'I was charged $129.99 but my plan is $79.99. This is the second time this happens. I want this fixed immediately.',
-    customer_name: 'Alice',
-    customer_tier: 'vip',
-    previous_interactions: 2,
-    source: 'email',
+    customer_name: 'Alice', customer_tier: 'vip',
+    previous_interactions: 2, source: 'email',
   },
   technical: {
     title: 'App crashes when uploading photos',
     description: 'Every time I try to upload a photo to my profile, the app crashes. I am on iOS 18 with the latest app version.',
-    customer_name: 'Charlie',
-    customer_tier: 'regular',
-    previous_interactions: 1,
-    source: 'mobile',
+    customer_name: 'Charlie', customer_tier: 'regular',
+    previous_interactions: 1, source: 'mobile',
   },
   password: {
     title: 'Cannot reset my password',
     description: 'I forgot my password and the reset link is not arriving in my email. I have checked spam folder. Can you help?',
-    customer_name: 'Bob',
-    customer_tier: 'regular',
-    previous_interactions: 0,
-    source: 'web',
+    customer_name: 'Bob', customer_tier: 'regular',
+    previous_interactions: 0, source: 'web',
   },
   shipping: {
     title: 'Where is my order? Been 10 days',
     description: 'Order #12345 was placed 10 days ago with express shipping. Tracking says in transit but no updates in 4 days.',
-    customer_name: 'Diana',
-    customer_tier: 'regular',
-    previous_interactions: 0,
-    source: 'web',
+    customer_name: 'Diana', customer_tier: 'regular',
+    previous_interactions: 0, source: 'web',
   },
 };
 
@@ -62,15 +51,12 @@ function fillDemo(key) {
   });
 }
 
-/* ── Form Submit ──────────────────────────────────────────────────── */
+/* ── Submit ──────────────────────────────────────────────────────── */
 async function onSubmit(e) {
   e.preventDefault();
   const btn = document.getElementById('submitBtn');
-  const btnText = btn.querySelector('.btn-text');
-  const btnSpinner = btn.querySelector('.btn-spinner');
   const form = document.getElementById('ticketForm');
 
-  // Collect data
   const data = {};
   ['title','description','customer_name','customer_tier','previous_interactions','source'].forEach(k => {
     const el = document.getElementById(k);
@@ -78,16 +64,13 @@ async function onSubmit(e) {
   });
   data.previous_interactions = parseInt(data.previous_interactions) || 0;
 
-  // Reset pipeline
-  resetPipeline();
-
-  // Show loading
+  resetAll();
   btn.disabled = true;
-  btnText.classList.add('hidden');
-  btnSpinner.classList.remove('hidden');
+  btn.querySelector('.btn-text').classList.add('hidden');
+  btn.querySelector('.btn-loading').classList.remove('hidden');
 
-  // Set triage to running
-  setStepStatus('triage', 'running', 'Analyzing…');
+  // Animate pipeline step by step
+  setPipe('triage', 'running');
 
   try {
     const res = await fetch('/api/process', {
@@ -96,132 +79,193 @@ async function onSubmit(e) {
       body: JSON.stringify(data),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-    // Mark triage done
     const result = await res.json();
-    updatePipeline(result);
 
-    // Show results
-    showResults(result);
+    // Stagger pipeline updates for visual effect
+    const steps = buildTraceSteps(result);
+    renderTrace(steps);
+
+    setPipe('triage', 'done', result.triage);
+
+    await delay(300);
+    updateKnowledgePipe(result);
+    await delay(300);
+    updateQualityPipe(result);
+    await delay(250);
+    updateRoutingPipe(result);
+
+    await delay(200);
+    showOutcome(result);
+    showMetrics(result);
   } catch (err) {
-    setStepStatus('triage', 'failed', 'Error');
-    document.getElementById('results').querySelector('.placeholder').classList.remove('hidden');
-    document.getElementById('results').querySelector('.result-content').classList.add('hidden');
+    setPipe('triage', 'fail');
+    document.getElementById('emptyState').classList.remove('hidden');
+    document.getElementById('resultBody').classList.add('hidden');
   } finally {
     btn.disabled = false;
-    btnText.classList.remove('hidden');
-    btnSpinner.classList.add('hidden');
+    btn.querySelector('.btn-text').classList.remove('hidden');
+    btn.querySelector('.btn-loading').classList.add('hidden');
   }
 }
 
-/* ── Pipeline ─────────────────────────────────────────────────────── */
-function resetPipeline() {
-  document.querySelectorAll('.pipe-step').forEach(step => {
-    step.className = 'pipe-step';
-    step.querySelector('.pipe-status').textContent = 'Waiting';
-    const detail = step.querySelector('.pipe-detail');
-    detail.classList.add('hidden');
-    detail.textContent = '';
-  });
-  document.querySelector('.pipe-step[data-agent="triage"] .pipe-status').textContent = 'Awaiting input';
-  document.querySelector('.pipe-step[data-agent="knowledge"] .pipe-status').textContent = 'Awaiting input';
-  document.querySelector('.pipe-step[data-agent="quality"] .pipe-status').textContent = 'Awaiting input';
-  document.querySelector('.pipe-step[data-agent="routing"] .pipe-status').textContent = 'Pending';
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
 
-  // Hide results
-  document.getElementById('results').querySelector('.placeholder').classList.remove('hidden');
-  document.getElementById('results').querySelector('.result-content').classList.add('hidden');
+/* ── Pipeline ────────────────────────────────────────────────────── */
+function setPipe(agent, status, label) {
+  const node = document.querySelector(`.pipe-node[data-agent="${agent}"]`);
+  if (!node) return;
+  node.className = `pipe-node ${status}`;
+  const statusEl = node.querySelector('.pipe-status');
+  if (label) statusEl.textContent = label;
 }
 
-function setStepStatus(agent, status, label, detail = '') {
-  const step = document.querySelector(`.pipe-step[data-agent="${agent}"]`);
-  if (!step) return;
-  step.className = `pipe-step ${status}`;
-  step.querySelector('.pipe-status').textContent = label;
-  const detailEl = step.querySelector('.pipe-detail');
-  if (detail) {
-    detailEl.textContent = detail;
-    detailEl.classList.remove('hidden');
-  } else {
-    detailEl.classList.add('hidden');
-  }
-}
-
-function updatePipeline(result) {
-  // Triage
-  const triage = result.triage;
-  setStepStatus('triage', 'done', `${triage.intent} / P${triage.priority}`,
-    `${triage.sentiment} — ${triage.summary}`);
-
-  // Simulate knowledge agent if present
-  if (result.knowledge && result.knowledge.articles) {
-    const articles = result.knowledge.articles.map(a => a.id).join(', ');
+function updateKnowledgePipe(result) {
+  if (result.knowledge && result.knowledge.articles && result.knowledge.articles.length) {
     const conf = (result.knowledge.confidence * 100).toFixed(0);
-    setStepStatus('knowledge', 'done', `${conf}% confidence`,
-      `Matched: ${articles || 'none'}`);
+    setPipe('knowledge', 'done', `${conf}%`);
   } else if (result.triage.priority >= 4) {
-    setStepStatus('knowledge', 'skip', 'Skipped (urgent)');
+    setPipe('knowledge', 'skip', 'Skipped');
   } else {
-    setStepStatus('knowledge', 'done', 'No match',
-      'Confidence below threshold');
+    setPipe('knowledge', 'done', 'No match');
+  }
+}
+
+function updateQualityPipe(result) {
+  if (result.quality) {
+    if (result.quality.passed) {
+      setPipe('quality', 'done', `${result.quality.score}/100`);
+    } else {
+      setPipe('quality', 'fail', `${result.quality.score}/100`);
+    }
+  } else {
+    setPipe('quality', 'skip', '—');
+  }
+}
+
+function updateRoutingPipe(result) {
+  const labels = {
+    auto_reply: 'Auto-reply',
+    human_review: 'Needs Review',
+    human_immediate: 'Urgent',
+  };
+  const cls = {
+    auto_reply: 'done',
+    human_review: 'fail',
+    human_immediate: 'fail',
+  };
+  setPipe('routing', cls[result.routing_action] || '', labels[result.routing_action] || result.routing_action);
+}
+
+/* ── Trace Timeline ──────────────────────────────────────────────── */
+function buildTraceSteps(result) {
+  const steps = [];
+
+  // Triage
+  const t = result.triage;
+  steps.push({
+    agent: 'Triage',
+    status: 'ok',
+    result: `${t.intent} · P${t.priority} · ${t.sentiment}`,
+    detail: t.summary,
+  });
+
+  // Knowledge
+  if (result.knowledge) {
+    const articles = (result.knowledge.articles || []).map(a => a.id).join(', ');
+    const conf = (result.knowledge.confidence * 100).toFixed(0);
+    steps.push({
+      agent: 'Knowledge',
+      status: result.knowledge.articles?.length ? 'ok' : 'skip',
+      result: `${conf}% confidence`,
+      detail: articles ? `Matched: ${articles}` : 'No relevant articles',
+    });
   }
 
   // Quality
   if (result.quality) {
     const q = result.quality;
-    if (q.passed) {
-      setStepStatus('quality', 'done', `Passed (${q.score}/100)`);
-    } else {
-      const issues = (q.issues || []).slice(0, 2).map(i => i.description).join('; ');
-      setStepStatus('quality', 'failed', `Failed (${q.score}/100)`,
-        issues || 'Repair attempted');
-    }
-  } else {
-    setStepStatus('quality', 'skip', 'Not checked');
+    const issues = (q.issues || []).slice(0, 2).map(i => i.description).join('; ');
+    steps.push({
+      agent: 'Quality',
+      status: q.passed ? 'ok' : 'fail',
+      result: q.passed ? `Passed (${q.score}/100)` : `Failed (${q.score}/100)`,
+      detail: q.passed ? '' : (issues || 'Auto-repair attempted'),
+    });
   }
 
   // Routing
-  const routingLabel = {
-    auto_reply: 'Auto-reply',
-    human_review: 'Human review',
-    human_immediate: 'Immediate escalation',
-  }[result.routing_action] || result.routing_action;
+  const routeLabels = {
+    auto_reply: 'Auto-reply → response sent',
+    human_review: 'Human review → draft prepared',
+    human_immediate: 'Immediate escalation → team notified',
+  };
+  steps.push({
+    agent: 'Routing',
+    status: result.routing_action === 'auto_reply' ? 'ok' : 'fail',
+    result: routeLabels[result.routing_action] || result.routing_action,
+  });
 
-  const routingClass = {
-    auto_reply: 'done',
-    human_review: 'failed',
-    human_immediate: 'failed',
-  }[result.routing_action] || '';
-
-  setStepStatus('routing', routingClass, routingLabel);
+  return steps;
 }
 
-/* ── Results ──────────────────────────────────────────────────────── */
-function showResults(result) {
-  const placeholder = document.getElementById('results').querySelector('.placeholder');
-  const content = document.getElementById('results').querySelector('.result-content');
-  placeholder.classList.add('hidden');
-  content.classList.remove('hidden');
+function renderTrace(steps) {
+  const container = document.getElementById('traceTimeline');
+  container.innerHTML = '';
+  steps.forEach((s, i) => {
+    const cls = `trace-item t-${s.status}`;
+    const num = String(i + 1).padStart(2, '0');
+    container.innerHTML += `
+      <div class="${cls}">
+        <div class="trace-step">${num}</div>
+        <div class="trace-info">
+          <div class="trace-agent">${s.agent}</div>
+          <div class="trace-result">${s.result}</div>
+          ${s.detail ? `<div class="trace-detail">${s.detail}</div>` : ''}
+        </div>
+      </div>`;
+  });
+}
 
-  // Badge
-  const badge = document.getElementById('routingBadge');
-  badge.textContent = {
+/* ── Outcome ─────────────────────────────────────────────────────── */
+function showOutcome(result) {
+  document.getElementById('emptyState').classList.add('hidden');
+  document.getElementById('resultBody').classList.remove('hidden');
+
+  const badge = document.getElementById('outcomeBadge');
+  const labels = {
     auto_reply: 'Auto-replied',
     human_review: 'Needs Review',
     human_immediate: 'Urgent Escalation',
-  }[result.routing_action] || result.routing_action;
-  badge.className = `routing-badge ${result.routing_action}`;
+  };
+  badge.textContent = labels[result.routing_action] || result.routing_action;
+  badge.className = `outcome-badge ${result.routing_action}`;
 
-  // Response
-  const body = document.getElementById('responseBody');
-  body.textContent = result.final_response || '(No auto-generated response)';
+  document.getElementById('outcomeText').textContent =
+    result.final_response || '(No auto-generated response)';
+}
 
-  // Meta
-  document.getElementById('metaLatency').textContent = `${result.latency_ms.toFixed(0)}ms`;
-  document.getElementById('metaQC').textContent = result.quality
-    ? `${result.quality.score}/100`
-    : '—';
-  document.getElementById('metaArticles').textContent = result.knowledge
-    ? `${(result.knowledge.articles || []).length} matched`
-    : '—';
+/* ── Metrics ─────────────────────────────────────────────────────── */
+function showMetrics(result) {
+  document.getElementById('mLatency').textContent = `${result.latency_ms.toFixed(0)}ms`;
+  document.getElementById('mQC').textContent = result.quality
+    ? `${result.quality.score}/100` : '—';
+  document.getElementById('mArticles').textContent = result.knowledge
+    ? `${(result.knowledge.articles || []).length}` : '0';
+  document.getElementById('mIntent').textContent = result.triage.intent;
+}
+
+/* ── Reset ───────────────────────────────────────────────────────── */
+function resetAll() {
+  document.querySelectorAll('.pipe-node').forEach(n => {
+    n.className = 'pipe-node';
+    n.querySelector('.pipe-status').textContent = '…';
+  });
+  document.querySelector('.pipe-node[data-agent="triage"] .pipe-status').textContent = 'Awaiting';
+  document.querySelector('.pipe-node[data-agent="knowledge"] .pipe-status').textContent = 'Awaiting';
+  document.querySelector('.pipe-node[data-agent="quality"] .pipe-status').textContent = 'Awaiting';
+  document.querySelector('.pipe-node[data-agent="routing"] .pipe-status').textContent = 'Pending';
+
+  document.getElementById('traceTimeline').innerHTML = '';
+  document.getElementById('emptyState').classList.remove('hidden');
+  document.getElementById('resultBody').classList.add('hidden');
 }
