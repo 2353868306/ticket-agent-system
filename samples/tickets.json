@@ -1,0 +1,26 @@
+[
+  {
+    "title": "Refund for duplicate charge",
+    "description": "I was charged twice for the same order. Order #ORD-8842 shows two payments of $39.99.",
+    "customer_name": "Alice",
+    "customer_tier": "regular",
+    "previous_interactions": 1,
+    "source": "email"
+  },
+  {
+    "title": "Login not working after password reset",
+    "description": "I reset my password but the new password still doesn't work. It says invalid credentials.",
+    "customer_name": "Bob",
+    "customer_tier": "regular",
+    "previous_interactions": 0,
+    "source": "web"
+  },
+  {
+    "title": "System down — cannot access dashboard",
+    "description": "The admin dashboard returns 502 error since 10am. Our whole team is blocked.",
+    "customer_name": "Carol",
+    "customer_tier": "vip",
+    "previous_interactions": 3,
+    "source": "web"
+  }
+]
