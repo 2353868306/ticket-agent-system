@@ -19,6 +19,10 @@ ERR = Console(stderr=True)
 
 
 def main():
+    from dotenv import load_dotenv
+
+    load_dotenv()
+
     api_key = os.getenv("ANTHROPIC_API_KEY")
     if not api_key:
         ERR.print("[red]Error: ANTHROPIC_API_KEY not set.[/]")
@@ -28,6 +32,13 @@ def main():
     from anthropic import Anthropic
 
     client = Anthropic(api_key=api_key)
+
+    # Initialize vector store
+    from knowledge_base import FAQ_ARTICLES, RESOLVED_TICKETS
+    from vector_store import store
+
+    store.add_faq(FAQ_ARTICLES)
+    store.add_resolved_tickets(RESOLVED_TICKETS)
 
     if len(sys.argv) > 1 and sys.argv[1] == "demo":
         _run_demo(client)

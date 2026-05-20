@@ -83,6 +83,18 @@ class QualityResult:
 
 RoutingAction = Literal["auto_reply", "human_review", "human_immediate"]
 
+AgentName = Literal["triage", "knowledge", "quality"]
+
+
+@dataclass
+class TraceStep:
+    agent: AgentName
+    status: Literal["running", "completed", "failed"]
+    input_data: dict | None = None
+    output_data: dict | None = None
+    latency_ms: float | None = None
+    error: str | None = None
+
 
 @dataclass
 class OrchestrationResult:
@@ -93,3 +105,4 @@ class OrchestrationResult:
     routing_action: RoutingAction
     final_response: str | None
     latency_ms: float
+    trace: list[TraceStep] = field(default_factory=list)
